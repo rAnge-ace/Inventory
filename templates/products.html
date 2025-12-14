@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h3>Products</h3>
+<a class="btn btn-primary mb-2" href="{{ url_for('product_new') }}">Add Product</a>
+
+{% if pagination.items %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>SKU</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Qty</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in pagination.items %}
+        <tr>
+            <td>{{ p.sku }}</td>
+            <td>{{ p.name }}</td>
+            <td>{{ p.category.name if p.category else '' }}</td>
+            <td>{{ p.quantity }}</td>
+            <td>
+                <a class="btn btn-sm btn-secondary" href="{{ url_for('product_edit', pid=p.id) }}">Edit</a>
+                <a class="btn btn-sm btn-info" href="{{ url_for('product_adjust', pid=p.id) }}">Adjust</a>
+                <form method="post" action="{{ url_for('product_delete', pid=p.id) }}" style="display:inline" onsubmit="return confirm('Delete product?');">
+                    <button class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<nav>
+    <ul class="pagination">
+        {% if pagination.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('products', page=pagination.prev_num) }}">Prev</a>
+        </li>
+        {% endif %}
+
+        <li class="page-item active">
+            <span class="page-link">{{ pagination.page }}</span>
+        </li>
+
+        {% if pagination.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('products', page=pagination.next_num) }}">Next</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+
+{% else %}
+<p>No products found.</p>
+{% endif %}
+{% endblock %}

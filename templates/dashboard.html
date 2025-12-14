@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h3>Dashboard</h3>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card p-3 mb-2">
+            <h6>Total Products</h6>
+            <h2>{{ total_products }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 mb-2">
+            <h6>Total Categories</h6>
+            <h2>{{ total_categories }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 mb-2">
+            <h6>Low stock items</h6>
+            <h2>{{ low_stock }}</h2>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-md-8">
+        <canvas id="salesChart" height="120"></canvas>
+    </div>
+    <div class="col-md-4">
+        <h5>Lowest Quantity Items</h5>
+        <ul class="list-group">
+            {% for p in low_items %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>{{ p.name }}</strong><br>
+                    <small>{{ p.sku }}</small>
+                </div>
+                <span class="badge bg-primary">{{ p.quantity }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<script>
+    const months = {{ months|tojson }};
+    const qtys = {{ qtys|tojson }};
+    const ctx = document.getElementById('salesChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: months,
+            datasets: [{
+                label: 'Out (quantity)',
+                data: qtys,
+                tension: 0.2
+            }]
+        }
+    });
+</script>
+{% endblock %}
